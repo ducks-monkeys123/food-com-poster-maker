@@ -72,6 +72,7 @@ background:#2a120a url('assets/background.jpg') 0 0/100% 100% no-repeat}
 </head>
 <body>
 <header><span class="logo">Food Com Poster Maker</span><small>Hamilton</small><span style="flex:1"></span><small id="saved" role="status" style="color:#d9c6b4"></small>
+<button id="dl" style="height:44px;background:#e9a23b;border-color:#e9a23b;color:#2b1209;font-weight:700">Download PNG</button>
 <div class="pmenu"><button id="pbtn" aria-haspopup="true" aria-expanded="false" aria-controls="pdrop"><span id="pcur"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 <div id="pdrop" hidden>
 <div class="plist" id="plist" role="menu" aria-label="Pages"></div>
@@ -298,6 +299,50 @@ document.getElementById('pname').addEventListener('keydown',e=>{if(e.key==='Ente
 document.getElementById('padd').onclick=()=>{savePage();pages.push({name:'Page '+(pages.length+1),N:{b:1,d:1,x:0},photos:{},text:{__blank:1},listText:''});openPage(pages.length-1);document.getElementById('pname').select()};
 document.getElementById('pdup').onclick=()=>{savePage();const c=structuredClone({...pages[pi],photos:Object.fromEntries(Object.entries(pages[pi].photos).map(([k,v])=>[k,{blob:v.blob,src:v.src,x:v.x,y:v.y,z:v.z}]))});c.name=(pages[pi].name||'Page')+' (copy)';pages.splice(pi+1,0,c);openPage(pi+1)};
 document.getElementById('pdel').onclick=e=>{const btn=e.currentTarget;if(pages.length<2)return;if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent='Click again to delete';setTimeout(()=>{delete btn.dataset.armed;btn.textContent='Delete'},3000);return}delete btn.dataset.armed;btn.textContent='Delete';const gone=pages[pi].name;pages.splice(pi,1);pi=Math.max(0,pi-1);({N,photos,text,listText}=pages[pi]);sel=null;render();pagesUI();say('Deleted “'+gone+'”.');scheduleSave()};
+
+const px=v=>parseFloat(v)||0;
+function metrics(ctx,fs){const m=ctx.measureText('Hg');return {a:m.fontBoundingBoxAscent??fs*.93,d:m.fontBoundingBoxDescent??fs*.24}}
+function wrapLines(ctx,text,w){const out=[];for(const para of String(text).split('\n')){const words=para.split(/ +/);let line='';for(const wd of words){const tryL=line?line+' '+wd:wd;if(ctx.measureText(tryL).width>w&&line){out.push(line);line=wd}else line=tryL}out.push(line)}return out}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function exportPNG(){
+ const btn=document.getElementById('dl');btn.disabled=true;btn.textContent='Preparing…';
+ try{
+ await Promise.all(['400 100px "Kaushan Script"','700 50px Poppins','italic 700 50px Poppins'].map(f=>document.fonts.load(f)));
+ const W=1587,H=2245,c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+ const bgUrl=getComputedStyle(poster).backgroundImage.match(/url\("?(.*?)"?\)$/);
+ ctx.fillStyle='#2a120a';ctx.fillRect(0,0,W,H);if(bgUrl){ctx.drawImage(await loadImg(bgUrl[1]),0,0,W,H)}
+ const kids=[...poster.children].map((e,i)=>({e,i,z:+getComputedStyle(e).zIndex||0})).sort((a,b)=>a.z-b.z||a.i-b.i);
+ let empties=0;
+ for(const {e} of kids){const s=e.style,x=px(s.left),y=px(s.top),w=px(s.width),h=px(s.height);
+  if(e.classList.contains('title')){const fs=px(s.fontSize),lh=+s.lineHeight||1.4,emo=e.querySelector('.emo');const main=emo?e.firstChild.textContent:e.textContent;
+   ctx.font=`400 ${fs}px "Kaushan Script"`;ctx.letterSpacing=(-0.055*fs)+'px';const mw=ctx.measureText(main).width;
+   let ew=0;if(emo){ctx.save();ctx.letterSpacing='0px';ctx.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ew=ctx.measureText(emo.textContent).width;ctx.restore()}
+   const tw=mw+ew,al=s.textAlign||'left',x0=al==='center'?x+(w-tw)/2:al==='right'?x+w-tw:x;
+   const m=metrics(ctx,fs),base=y+(fs*lh-(m.a+m.d))/2+m.a;
+   ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=30;ctx.strokeStyle='#1c0802';ctx.strokeText(main,x0,base);ctx.fillStyle='#c17b22';ctx.fillText(main,x0,base);
+   if(emo){ctx.save();ctx.letterSpacing='0px';ctx.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.fillText(emo.textContent,x0+mw,base);ctx.restore()}
+   ctx.letterSpacing='0px'}
+  else if(e.classList.contains('dia')){const so=w,cx=x+so/2,cy=y+so/2,inn=e.querySelector('.in'),si=px(inn.style.width),o=Object.values(st).find(v=>v.d===e);
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.beginPath();ctx.roundRect(-so/2,-so/2,so,so,RAD);ctx.fillStyle='#c17b22';ctx.fill();
+   ctx.beginPath();ctx.roundRect(-si/2,-si/2,si,si,RAD);ctx.fillStyle='#3a2014';ctx.fill();ctx.clip();ctx.rotate(-Math.PI/4);
+   if(o&&o.img){const is=o.img.style;ctx.drawImage(o.img,-o.L/2+px(is.left),-o.L/2+px(is.top),px(is.width),px(is.height))}else empties++;
+   ctx.restore()}
+  else if(e.classList.contains('pill')||e.classList.contains('ico')){ctx.drawImage(e,x,y,w,h)}
+  else if(e.classList.contains('ptxt')){const fs=px(s.fontSize),lh=+s.lineHeight||.92;ctx.font=`700 ${fs}px Poppins`;ctx.fillStyle='#401b0a';ctx.textAlign='center';
+   const lines=wrapLines(ctx,e.textContent,w),m=metrics(ctx,fs),blockH=lines.length*fs*lh;let top=y+(h-blockH)/2;
+   for(const ln of lines){ctx.fillText(ln,x+w/2,top+(fs*lh-(m.a+m.d))/2+m.a);top+=fs*lh}ctx.textAlign='left'}
+  else if(e.classList.contains('lbox')){ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;ctx.beginPath();ctx.roundRect(x,y,w,h,60);ctx.fillStyle='#d7a24e';ctx.fill();ctx.restore();
+   ctx.beginPath();ctx.roundRect(x,y,w,h-6,60);ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle='#401b0a';ctx.textAlign='center';
+   ctx.font='700 56px Poppins';ctx.fillText('And there’s more:',x+w/2,y+50+56);ctx.font='italic 700 50px Poppins';ctx.fillText('(while stocks last)',x+w/2,y+50+56+58);
+   ctx.textAlign='left';ctx.font='700 50px Poppins';const items=[...e.querySelectorAll('li')].map(l=>l.textContent),per=Math.ceil(items.length/2),colW=(w-140-60)/2;
+   items.forEach((it,i)=>{const col=i<per?0:1,row=col?i-per:i,ix=x+70+col*(colW+60),iy=y+50+56+58+24+65+row*65;ctx.beginPath();ctx.arc(ix+12,iy-17,8,0,7);ctx.fill();ctx.fillText(it,ix+40,iy)})}
+ }
+ const name=((pages[pi]&&pages[pi].name)||'Food Com poster').replace(/[\\/:*?"<>|]+/g,'-').trim()||'Food Com poster';
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ say('Downloaded “'+name+'.png”'+(empties?' (note: '+empties+' diamond'+(empties>1?'s are':' is')+' still empty).':'.'))
+ }catch(err){say('Couldn’t make the PNG here. Try the site on GitHub Pages.')}
+ finally{btn.disabled=false;btn.textContent='Download PNG'}}
+document.getElementById('dl').onclick=exportPNG;
 (async()=>{await restore();render();pagesUI();ready=true;document.getElementById('saved').textContent=pages.length>1||Object.keys(photos).length?'Saved on this computer':''})();
 }
 </script>
