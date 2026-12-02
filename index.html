@@ -71,7 +71,7 @@ background:#2a120a url('assets/background.jpg') 0 0/100% 100% no-repeat}
 </style>
 </head>
 <body>
-<header><span class="logo">Food Com Poster Maker</span><small>Hamilton</small><span style="flex:1"></span>
+<header><span class="logo">Food Com Poster Maker</span><small>Hamilton</small><span style="flex:1"></span><small id="saved" role="status" style="color:#d9c6b4"></small>
 <div class="pmenu"><button id="pbtn" aria-haspopup="true" aria-expanded="false" aria-controls="pdrop"><span id="pcur"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 <div id="pdrop" hidden>
 <div class="plist" id="plist" role="menu" aria-label="Pages"></div>
@@ -215,17 +215,17 @@ function render(){
   const ul=b.querySelector('ul');for(const it of B.items){const li=document.createElement('li');li.textContent=it;ul.append(li)}
   const c=document.createElement('img');c.className='ico';c.src=ASSET.cart;c.alt='';box(c,B.x+B.w-150,B.y+B.h-150,190,190);poster.append(b);poster.append(c);
   listItems.ul=ul;listItems.items=B.items}
- document.getElementById('from').textContent=L.from+(L.warn?' That’s a lot for one poster: photos and names will be small on the TV.':'');for(const k in N)document.getElementById('n-'+k).textContent=N[k]+(k==='x'&&N[k]>5?' (list)':'');
+ scheduleSave();document.getElementById('from').textContent=L.from+(L.warn?' That’s a lot for one poster: photos and names will be small on the TV.':'');for(const k in N)document.getElementById('n-'+k).textContent=N[k]+(k==='x'&&N[k]>5?' (list)':'');
  dishForm();ui();
 }
 function fitText(t){let fs=+t.dataset.fs;t.style.fontSize=fs+'px';while(t.scrollHeight>t.clientHeight+1&&fs>t.dataset.fs*0.55){fs*=0.94;t.style.fontSize=fs+'px'}}
 function dishForm(){const box=document.getElementById('dishes');box.innerHTML='';const L=curL;
  for(const D of L.slots){if(!D.p)continue;const id='t-'+D.id;
   const lb=document.createElement('label');lb.htmlFor=id;lb.textContent=D.name;const inp=document.createElement('input');inp.type='text';inp.id=id;inp.value=text[D.id];
-  inp.addEventListener('input',()=>{text[D.id]=inp.value;if(st[D.id]&&st[D.id].label){st[D.id].label.textContent=inp.value;fitText(st[D.id].label)}});box.append(lb,inp)}
+  inp.addEventListener('input',()=>{text[D.id]=inp.value;scheduleSave();if(st[D.id]&&st[D.id].label){st[D.id].label.textContent=inp.value;fitText(st[D.id].label)}});box.append(lb,inp)}
  if(L.list){const lb=document.createElement('label');lb.htmlFor='t-list';lb.textContent='And there’s more (one per line)';const ta=document.createElement('textarea');ta.id='t-list';ta.rows=6;
   ta.style.cssText='width:100%;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 12px;font:600 15px Poppins,sans-serif';
-  ta.value=listText;ta.addEventListener('input',()=>{listText=ta.value;L.list.items=ta.value.split('\n').filter(Boolean);listItems.ul.innerHTML='';for(const it of L.list.items){const li=document.createElement('li');li.textContent=it;listItems.ul.append(li)}});box.append(lb,ta)}
+  ta.value=listText;ta.addEventListener('input',()=>{listText=ta.value;scheduleSave();L.list.items=ta.value.split('\n').filter(Boolean);listItems.ul.innerHTML='';for(const it of L.list.items){const li=document.createElement('li');li.textContent=it;listItems.ul.append(li)}});box.append(lb,ta)}
 }
 document.querySelectorAll('.mm').forEach(b=>b.onclick=()=>{const k=b.dataset.k;N[k]=Math.max(MIN[k],Math.min(MAX[k],N[k]+ +b.dataset.d));render()});
 function empty(id){const o=st[id];o.img=null;o.lay.innerHTML='<div class="empty" style="font-size:'+Math.round(o.L*0.065)+'px">Click, then paste<br>or drop a photo</div>'}
@@ -233,13 +233,13 @@ function load(id,src,keep){const o=st[id];const im=new Image();im.onload=()=>{if
 function base(o){return o.L/Math.min(o.img.naturalWidth,o.img.naturalHeight)}
 function place(o){if(!o.img)return;const k=base(o)*o.z,w=o.img.naturalWidth*k,h=o.img.naturalHeight*k;
  const mx=(w-o.L)/2,my=(h-o.L)/2;o.x=Math.max(-mx,Math.min(mx,o.x));o.y=Math.max(-my,Math.min(my,o.y));
- Object.assign(o.img.style,{width:w+'px',height:h+'px',left:(o.L-w)/2+o.x+'px',top:(o.L-h)/2+o.y+'px'});
+ scheduleSave();Object.assign(o.img.style,{width:w+'px',height:h+'px',left:(o.L-w)/2+o.x+'px',top:(o.L-h)/2+o.y+'px'});
  const p=photos[o.s.id]||(photos[o.s.id]={});p.src=o.img.src;p.x=o.x*1;p.y=o.y;p.z=o.z;if(o.L)p.x=o.x}
 function select(o){if(sel)sel.d.classList.remove('sel');sel=o;if(o)o.d.classList.add('sel');ui()}
 function pct(){document.getElementById('zpct').textContent=Math.round(zoom.value*100)+'%'}
 function ui(){const has=!!(sel&&sel.img);document.getElementById('selname').textContent=sel?sel.s.name+' photo'+(has?'':' (empty)'):'Click a diamond to select it';
  zoom.disabled=!has;document.getElementById('reset').disabled=!has;document.getElementById('clear').disabled=!has;document.getElementById('pick').disabled=!sel;zoom.value=has?sel.z:1;pct()}
-function setFile(o,f){if(!f||!f.type.startsWith('image/')){say('That isn’t an image file.');return}photos[o.s.id]={};load(o.s.id,URL.createObjectURL(f));select(o);say('Photo added. Drag to move it, scroll to zoom.')}
+function setFile(o,f){if(!f||!f.type.startsWith('image/')){say('That isn’t an image file.');return}photos[o.s.id]={blob:f};load(o.s.id,URL.createObjectURL(f));select(o);say('Photo added. Drag to move it, scroll to zoom.')}
 function bind(o){const d=o.d;let drag=null,moved=false;const pts=new Map();
  d.addEventListener('pointerdown',e=>{select(o);d.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(pts.size===2){const [a,b]=[...pts.values()];drag={pinch:Math.hypot(a.x-b.x,a.y-b.y),z:o.z}}else drag={x:e.clientX,y:e.clientY,ox:o.x,oy:o.y}});
@@ -259,7 +259,7 @@ function bind(o){const d=o.d;let drag=null,moved=false;const pts=new Map();
 }
 zoom.addEventListener('input',()=>{if(sel&&sel.img){sel.z=+zoom.value;place(sel)}pct()});
 document.getElementById('reset').onclick=()=>{if(sel&&sel.img){sel.x=0;sel.y=0;sel.z=1;place(sel);ui()}};
-document.getElementById('clear').onclick=()=>{if(sel){delete photos[sel.s.id];empty(sel.s.id);ui()}};
+document.getElementById('clear').onclick=()=>{if(sel){delete photos[sel.s.id];empty(sel.s.id);ui();scheduleSave()}};
 document.getElementById('pick').onclick=()=>{if(sel){fileTarget=sel;file.click()}};
 file.addEventListener('change',()=>{if(fileTarget&&file.files[0])setFile(fileTarget,file.files[0]);file.value=''});
 window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
@@ -268,14 +268,26 @@ document.addEventListener('paste',e=>{if(e.target.matches&&e.target.matches('inp
  if(!it){say('No picture on the clipboard. Use “Copy image”, not “Copy link”.');return}
  const o=sel||Object.values(st).find(v=>!v.img);if(!o){say('Click a diamond first, then paste.');return}
  e.preventDefault();setFile(o,it.getAsFile())});
-const pages=[{name:'Saturday menu',N,photos,text,listText}];let pi=0;
+let pages=[{name:'Saturday menu',N,photos,text,listText}];let pi=0;
+const DB={o:null,open(){return this.o||(this.o=new Promise((res,rej)=>{const r=indexedDB.open('foodcom-poster-maker',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}};
+let saveT=null,ready=false;
+function scheduleSave(){if(!ready)return;clearTimeout(saveT);document.getElementById('saved').textContent='Saving…';saveT=setTimeout(saveNow,600)}
+async function saveNow(){try{savePage();
+ const data={pi,pages:pages.map(p=>({name:p.name,N:p.N,text:p.text,listText:p.listText,
+  photos:Object.fromEntries(Object.entries(p.photos).filter(([k,v])=>v&&(v.blob||v.src)).map(([k,v])=>[k,v.blob?{blob:v.blob,x:v.x||0,y:v.y||0,z:v.z||1}:{src:v.src,x:v.x||0,y:v.y||0,z:v.z||1}]))}))};
+ await DB.set('state',data);document.getElementById('saved').textContent='Saved on this computer'}catch(e){document.getElementById('saved').textContent='Couldn’t save in this browser'}}
+async function restore(){try{const d=await DB.get('state');if(!d||!d.pages||!d.pages.length)return;
+ pages=d.pages.map(p=>{for(const k in p.photos){const v=p.photos[k];if(v.blob)v.src=URL.createObjectURL(v.blob)}return p});
+ pi=Math.min(d.pi||0,pages.length-1);({N,photos,text,listText}=pages[pi])}catch(e){}}
 function savePage(){Object.assign(pages[pi],{N,photos,text,listText})}
 function openPage(i){savePage();pi=i;({N,photos,text,listText}=pages[i]);sel=null;render();pagesUI()}
 function pagesUI(){const box=document.getElementById('plist');box.innerHTML='';
  pages.forEach((p,i)=>{const b=document.createElement('button');b.className='ptab';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',i===pi);b.textContent=p.name||'Untitled';b.onclick=()=>{if(i!==pi)openPage(i);menu(false)};box.append(b)});
  document.getElementById('pcur').textContent=pages[pi].name||'Untitled';
  document.getElementById('pname').value=pages[pi].name;document.getElementById('pdel').disabled=pages.length<2}
-document.getElementById('pname').addEventListener('input',e=>{pages[pi].name=e.target.value;const b=document.querySelectorAll('.ptab')[pi];if(b)b.textContent=e.target.value||'Untitled'});
+document.getElementById('pname').addEventListener('input',e=>{pages[pi].name=e.target.value;scheduleSave();const b=document.querySelectorAll('.ptab')[pi];if(b)b.textContent=e.target.value||'Untitled'});
 const pbtn=document.getElementById('pbtn'),pdrop=document.getElementById('pdrop');
 function menu(open){pdrop.hidden=!open;pbtn.setAttribute('aria-expanded',open)}
 pbtn.onclick=e=>{e.stopPropagation();menu(pdrop.hidden)};
@@ -284,9 +296,9 @@ document.addEventListener('click',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pdrop.hidden){menu(false);pbtn.focus()}});
 document.getElementById('pname').addEventListener('keydown',e=>{if(e.key==='Enter')menu(false)});
 document.getElementById('padd').onclick=()=>{savePage();pages.push({name:'Page '+(pages.length+1),N:{b:1,d:1,x:0},photos:{},text:{__blank:1},listText:''});openPage(pages.length-1);document.getElementById('pname').select()};
-document.getElementById('pdup').onclick=()=>{savePage();const c=JSON.parse(JSON.stringify(pages[pi]));c.name=(pages[pi].name||'Page')+' (copy)';pages.splice(pi+1,0,c);openPage(pi+1)};
-document.getElementById('pdel').onclick=e=>{const btn=e.currentTarget;if(pages.length<2)return;if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent='Click again to delete';setTimeout(()=>{delete btn.dataset.armed;btn.textContent='Delete'},3000);return}delete btn.dataset.armed;btn.textContent='Delete';const gone=pages[pi].name;pages.splice(pi,1);pi=Math.max(0,pi-1);({N,photos,text,listText}=pages[pi]);sel=null;render();pagesUI();say('Deleted “'+gone+'”.')};
-render();pagesUI();
+document.getElementById('pdup').onclick=()=>{savePage();const c=structuredClone({...pages[pi],photos:Object.fromEntries(Object.entries(pages[pi].photos).map(([k,v])=>[k,{blob:v.blob,src:v.src,x:v.x,y:v.y,z:v.z}]))});c.name=(pages[pi].name||'Page')+' (copy)';pages.splice(pi+1,0,c);openPage(pi+1)};
+document.getElementById('pdel').onclick=e=>{const btn=e.currentTarget;if(pages.length<2)return;if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent='Click again to delete';setTimeout(()=>{delete btn.dataset.armed;btn.textContent='Delete'},3000);return}delete btn.dataset.armed;btn.textContent='Delete';const gone=pages[pi].name;pages.splice(pi,1);pi=Math.max(0,pi-1);({N,photos,text,listText}=pages[pi]);sel=null;render();pagesUI();say('Deleted “'+gone+'”.');scheduleSave()};
+(async()=>{await restore();render();pagesUI();ready=true;document.getElementById('saved').textContent=pages.length>1||Object.keys(photos).length?'Saved on this computer':''})();
 }
 </script>
 </body>
