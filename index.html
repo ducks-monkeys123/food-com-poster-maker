@@ -46,10 +46,11 @@ background:#2a120a url('assets/background.jpg') 0 0/100% 100% no-repeat}
 .dia img{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .dia .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#f1cf95;font-weight:600;padding:22%}
 .pill{position:absolute;z-index:4}
-.ptxt{position:absolute;z-index:4;display:grid;place-items:center;text-align:center;color:var(--brown);font-weight:700;line-height:.92}
+.ptxt{position:absolute;z-index:4;overflow:hidden;display:grid;place-items:center;text-align:center;color:var(--brown);font-weight:700;line-height:.92}
 .ico{position:absolute;z-index:5}
 #toast{min-height:22px;font-size:13px;color:#b4471f}
 @media(max-width:600px){.side{max-width:none}}
+.plist{display:flex;flex-wrap:wrap;gap:8px}.ptab{border-radius:99px}.ptab[aria-selected=true]{background:#5b2f8f;border-color:#5b2f8f;color:#fff}
 .cnt{display:flex;align-items:center;gap:10px;margin:6px 0}.cnt span{flex:1;font-weight:600}.cnt output{min-width:28px;text-align:center;font-weight:700;font-size:18px}.mm{width:44px;height:44px;padding:0;font-size:22px;border-radius:50%}
 .chip{height:auto;min-height:40px;padding:6px 12px;border-radius:99px;text-align:left;line-height:1.25}
 .chip small{display:block;font-size:11px;color:var(--mute)}
@@ -69,6 +70,15 @@ background:#2a120a url('assets/background.jpg') 0 0/100% 100% no-repeat}
 <p class="hint" id="toast" role="status"></p>
 </section>
 <aside class="side">
+<div class="card">
+<h2>Pages</h2>
+<div class="plist" id="plist" role="tablist" aria-label="Pages"></div>
+<label for="pname">Page name</label>
+<input type="text" id="pname">
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+<button id="padd">+ Add page</button><button id="pdup">Duplicate</button><button id="pdel">Delete</button>
+</div>
+</div>
 <div class="card">
 <h2>How many?</h2>
 <div class="cnt"><span>Saturday Breakfast</span><button class="mm" data-k="b" data-d="-1" aria-label="Fewer breakfast options">−</button><output id="n-b">1</output><button class="mm" data-k="b" data-d="1" aria-label="More breakfast options">+</button></div>
@@ -106,10 +116,10 @@ const R2=Math.SQRT2,RAD=100;
 const poster=document.getElementById('poster'),wrap=document.getElementById('wrap'),toast=document.getElementById('toast');
 const zoom=document.getElementById('zoom'),file=document.getElementById('file');
 let sel=null,scale=1,fileTarget=null,curL=null;
-const N={b:1,d:1,x:3},MAX={b:4,d:4,x:12},MIN={b:1,d:1,x:0};
+let N={b:1,d:1,x:3};const MAX={b:4,d:4,x:12},MIN={b:1,d:1,x:0};
 let st={};
-const photos={b1:{src:SEED.arroz},x1:{src:SEED.flan},x3:{src:SEED.siopao}};
-const text={b1:'Arroz a la cubana',d1:'Fish steak + Monggo',x1:'Leche flan',x2:'Dinakdakan',x3:'Siopao',x4:'Siomai',x5:'Turon'};
+let photos={b1:{src:SEED.arroz},x1:{src:SEED.flan},x3:{src:SEED.siopao}};
+let text={b1:'Arroz a la cubana',d1:'Fish steak + Monggo',x1:'Leche flan',x2:'Dinakdakan',x3:'Siopao',x4:'Siomai',x5:'Turon'};
 let listText='Leche flan\nDinakdakan\nSiopao\nSiomai\nTuron\nSkinless Longganisa';
 const listItems={};
 function fit(){scale=wrap.clientWidth/1587;poster.style.transform='scale('+scale+')'}
@@ -191,7 +201,7 @@ function render(){
    let tx0=D.t[0],tx1=D.t[0]+D.t[1];const icR=D.ic[0]+D.ic[2],gap=D.fs*0.25;
    if(D.ic[0]<tx0+D.t[1]/2)tx0=Math.max(tx0,icR+gap);else tx1=Math.min(tx1,D.ic[0]-gap);
    const t=document.createElement('div');t.className='ptxt';box(t,tx0,py,tx1-tx0,ph2);t.style.fontSize=D.fs+'px';if(D.lh)t.style.lineHeight=D.lh;
-   if(text[D.id]==null)text[D.id]=D.txt||D.name;t.textContent=text[D.id];o.label=t;poster.append(t);
+   if(text[D.id]==null)text[D.id]=text.__blank?D.name:(D.txt||D.name);t.textContent=text[D.id];t.dataset.fs=D.fs;o.label=t;poster.append(t);fitText(t);
    const c=document.createElement('img');c.className='ico';c.src=ASSET[D.icon];c.alt='';box(c,D.ic[0],D.ic[1],D.ic[2],D.ic[3]);poster.append(c);}
  }
  if(L.list){const B=L.list,b=document.createElement('div');b.className='lbox';box(b,B.x,B.y,B.w,B.h);
@@ -202,10 +212,11 @@ function render(){
  document.getElementById('from').textContent=L.from+(L.warn?' That’s a lot for one poster: photos and names will be small on the TV.':'');for(const k in N)document.getElementById('n-'+k).textContent=N[k]+(k==='x'&&N[k]>5?' (list)':'');
  dishForm();ui();
 }
+function fitText(t){let fs=+t.dataset.fs;t.style.fontSize=fs+'px';while(t.scrollHeight>t.clientHeight+1&&fs>t.dataset.fs*0.55){fs*=0.94;t.style.fontSize=fs+'px'}}
 function dishForm(){const box=document.getElementById('dishes');box.innerHTML='';const L=curL;
  for(const D of L.slots){if(!D.p)continue;const id='t-'+D.id;
   const lb=document.createElement('label');lb.htmlFor=id;lb.textContent=D.name;const inp=document.createElement('input');inp.type='text';inp.id=id;inp.value=text[D.id];
-  inp.addEventListener('input',()=>{text[D.id]=inp.value;if(st[D.id]&&st[D.id].label)st[D.id].label.textContent=inp.value});box.append(lb,inp)}
+  inp.addEventListener('input',()=>{text[D.id]=inp.value;if(st[D.id]&&st[D.id].label){st[D.id].label.textContent=inp.value;fitText(st[D.id].label)}});box.append(lb,inp)}
  if(L.list){const lb=document.createElement('label');lb.htmlFor='t-list';lb.textContent='And there’s more (one per line)';const ta=document.createElement('textarea');ta.id='t-list';ta.rows=6;
   ta.style.cssText='width:100%;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 12px;font:600 15px Poppins,sans-serif';
   ta.value=listText;ta.addEventListener('input',()=>{listText=ta.value;L.list.items=ta.value.split('\n').filter(Boolean);listItems.ul.innerHTML='';for(const it of L.list.items){const li=document.createElement('li');li.textContent=it;listItems.ul.append(li)}});box.append(lb,ta)}
@@ -251,7 +262,17 @@ document.addEventListener('paste',e=>{if(e.target.matches&&e.target.matches('inp
  if(!it){say('No picture on the clipboard. Use “Copy image”, not “Copy link”.');return}
  const o=sel||Object.values(st).find(v=>!v.img);if(!o){say('Click a diamond first, then paste.');return}
  e.preventDefault();setFile(o,it.getAsFile())});
-render();
+const pages=[{name:'Saturday menu',N,photos,text,listText}];let pi=0;
+function savePage(){Object.assign(pages[pi],{N,photos,text,listText})}
+function openPage(i){savePage();pi=i;({N,photos,text,listText}=pages[i]);sel=null;render();pagesUI()}
+function pagesUI(){const box=document.getElementById('plist');box.innerHTML='';
+ pages.forEach((p,i)=>{const b=document.createElement('button');b.className='ptab';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===pi);b.textContent=p.name||'Untitled';b.onclick=()=>{if(i!==pi)openPage(i)};box.append(b)});
+ document.getElementById('pname').value=pages[pi].name;document.getElementById('pdel').disabled=pages.length<2}
+document.getElementById('pname').addEventListener('input',e=>{pages[pi].name=e.target.value;const b=document.querySelectorAll('.ptab')[pi];if(b)b.textContent=e.target.value||'Untitled'});
+document.getElementById('padd').onclick=()=>{savePage();pages.push({name:'Page '+(pages.length+1),N:{b:1,d:1,x:0},photos:{},text:{__blank:1},listText:''});openPage(pages.length-1);document.getElementById('pname').select()};
+document.getElementById('pdup').onclick=()=>{savePage();const c=JSON.parse(JSON.stringify(pages[pi]));c.name=(pages[pi].name||'Page')+' (copy)';pages.splice(pi+1,0,c);openPage(pi+1)};
+document.getElementById('pdel').onclick=e=>{const btn=e.currentTarget;if(pages.length<2)return;if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent='Click again to delete';setTimeout(()=>{delete btn.dataset.armed;btn.textContent='Delete'},3000);return}delete btn.dataset.armed;btn.textContent='Delete';const gone=pages[pi].name;pages.splice(pi,1);pi=Math.max(0,pi-1);({N,photos,text,listText}=pages[pi]);sel=null;render();pagesUI();say('Deleted “'+gone+'”.')};
+render();pagesUI();
 }
 </script>
 </body>
