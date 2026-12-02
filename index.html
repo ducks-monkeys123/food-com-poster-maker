@@ -50,7 +50,15 @@ background:#2a120a url('assets/background.jpg') 0 0/100% 100% no-repeat}
 .ico{position:absolute;z-index:5}
 #toast{min-height:22px;font-size:13px;color:#b4471f}
 @media(max-width:600px){.side{max-width:none}}
-.plist{display:flex;flex-wrap:wrap;gap:8px}.ptab{border-radius:99px}.ptab[aria-selected=true]{background:#5b2f8f;border-color:#5b2f8f;color:#fff}
+.pmenu{position:relative}
+#pbtn{display:flex;align-items:center;gap:8px;height:44px;background:#3a1d10;border:1px solid #6b4a36;color:#fff;border-radius:10px;font-weight:600;max-width:60vw}
+#pcur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pdrop{position:absolute;right:0;top:52px;z-index:50;width:min(320px,90vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px}
+.plist{display:flex;flex-direction:column}
+.ptab{border:0;background:transparent;text-align:left;border-radius:8px;height:44px;display:flex;align-items:center;gap:8px}
+.ptab:hover{background:var(--bg)}.ptab[aria-checked=true]{font-weight:700}.ptab[aria-checked=true]::before{content:'✓';color:#c17b22}.ptab[aria-checked=false]::before{content:'';width:10px}
+.psep{border-top:1px solid var(--line);margin:8px 0 4px}
+#pdrop label{margin:4px 4px 4px}.pacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .cnt{display:flex;align-items:center;gap:10px;margin:6px 0}.cnt span{flex:1;font-weight:600}.cnt output{min-width:28px;text-align:center;font-weight:700;font-size:18px}.mm{width:44px;height:44px;padding:0;font-size:22px;border-radius:50%}
 .chip{height:auto;min-height:40px;padding:6px 12px;border-radius:99px;text-align:left;line-height:1.25}
 .chip small{display:block;font-size:11px;color:var(--mute)}
@@ -63,22 +71,20 @@ background:#2a120a url('assets/background.jpg') 0 0/100% 100% no-repeat}
 </style>
 </head>
 <body>
-<header><span class="logo">Food Com Poster Maker</span><small>Hamilton</small></header>
+<header><span class="logo">Food Com Poster Maker</span><small>Hamilton</small><span style="flex:1"></span>
+<div class="pmenu"><button id="pbtn" aria-haspopup="true" aria-expanded="false" aria-controls="pdrop"><span id="pcur"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<div id="pdrop" hidden>
+<div class="plist" id="plist" role="menu" aria-label="Pages"></div>
+<div class="psep"></div>
+<label for="pname">Rename this page</label><input type="text" id="pname">
+<div class="pacts"><button id="padd">+ New page</button><button id="pdup">Duplicate</button><button id="pdel">Delete</button></div>
+</div></div></header>
 <main>
 <section class="stage" aria-label="Poster preview">
 <div class="wrap" id="wrap"><div id="poster"></div></div>
 <p class="hint" id="toast" role="status"></p>
 </section>
 <aside class="side">
-<div class="card">
-<h2>Pages</h2>
-<div class="plist" id="plist" role="tablist" aria-label="Pages"></div>
-<label for="pname">Page name</label>
-<input type="text" id="pname">
-<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-<button id="padd">+ Add page</button><button id="pdup">Duplicate</button><button id="pdel">Delete</button>
-</div>
-</div>
 <div class="card">
 <h2>How many?</h2>
 <div class="cnt"><span>Saturday Breakfast</span><button class="mm" data-k="b" data-d="-1" aria-label="Fewer breakfast options">−</button><output id="n-b">1</output><button class="mm" data-k="b" data-d="1" aria-label="More breakfast options">+</button></div>
@@ -266,9 +272,17 @@ const pages=[{name:'Saturday menu',N,photos,text,listText}];let pi=0;
 function savePage(){Object.assign(pages[pi],{N,photos,text,listText})}
 function openPage(i){savePage();pi=i;({N,photos,text,listText}=pages[i]);sel=null;render();pagesUI()}
 function pagesUI(){const box=document.getElementById('plist');box.innerHTML='';
- pages.forEach((p,i)=>{const b=document.createElement('button');b.className='ptab';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===pi);b.textContent=p.name||'Untitled';b.onclick=()=>{if(i!==pi)openPage(i)};box.append(b)});
+ pages.forEach((p,i)=>{const b=document.createElement('button');b.className='ptab';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',i===pi);b.textContent=p.name||'Untitled';b.onclick=()=>{if(i!==pi)openPage(i);menu(false)};box.append(b)});
+ document.getElementById('pcur').textContent=pages[pi].name||'Untitled';
  document.getElementById('pname').value=pages[pi].name;document.getElementById('pdel').disabled=pages.length<2}
 document.getElementById('pname').addEventListener('input',e=>{pages[pi].name=e.target.value;const b=document.querySelectorAll('.ptab')[pi];if(b)b.textContent=e.target.value||'Untitled'});
+const pbtn=document.getElementById('pbtn'),pdrop=document.getElementById('pdrop');
+function menu(open){pdrop.hidden=!open;pbtn.setAttribute('aria-expanded',open)}
+pbtn.onclick=e=>{e.stopPropagation();menu(pdrop.hidden)};
+pdrop.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',()=>menu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pdrop.hidden){menu(false);pbtn.focus()}});
+document.getElementById('pname').addEventListener('keydown',e=>{if(e.key==='Enter')menu(false)});
 document.getElementById('padd').onclick=()=>{savePage();pages.push({name:'Page '+(pages.length+1),N:{b:1,d:1,x:0},photos:{},text:{__blank:1},listText:''});openPage(pages.length-1);document.getElementById('pname').select()};
 document.getElementById('pdup').onclick=()=>{savePage();const c=JSON.parse(JSON.stringify(pages[pi]));c.name=(pages[pi].name||'Page')+' (copy)';pages.splice(pi+1,0,c);openPage(pi+1)};
 document.getElementById('pdel').onclick=e=>{const btn=e.currentTarget;if(pages.length<2)return;if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent='Click again to delete';setTimeout(()=>{delete btn.dataset.armed;btn.textContent='Delete'},3000);return}delete btn.dataset.armed;btn.textContent='Delete';const gone=pages[pi].name;pages.splice(pi,1);pi=Math.max(0,pi-1);({N,photos,text,listText}=pages[pi]);sel=null;render();pagesUI();say('Deleted “'+gone+'”.')};
