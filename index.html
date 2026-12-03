@@ -228,6 +228,15 @@ function spbbBig(){
  if(items.length){const f=44,rows=Math.ceil(items.length/2),h=36+2*f*1.05+6+rows*f+48,by=2150-h,secTop=by-125;
   L.titles.push(T('And  there’s  more  ',78.95,secTop,716.89,93.333,1.4,'left','😍'));
   L.lists.push({key:'all',x:120,y:by,w:1347,h,items,fs:f,cols:2,cs:180,skin:'pill',padT:36,padX:40,hlh:1.05,ulmt:6,ilh:1,indent:64,cart:[-35-90,-42-90]});bot=secTop-5}
+ if(!items.length&&nd===3){
+  const mb=960,g=40,span=2*mb+g,top1=25+(2125-span)/2,tops=[top1,top1+(mb+g)/2,top1+mb+g],cxs=[40+mb/2,1547-mb/2,40+mb/2],ps=mb/600;
+  const SM={1:[],2:[[-.3,.3]],3:[[-.3,-.3],[-.3,.3]],4:[[-.27,-.3],[-.38,0],[-.27,.3]]},ss=.36*mb;
+  days.forEach((day,i)=>{const id='D'+(i+1),left=i!==1,c=cxs[i],top=tops[i],cy=top+mb/2;
+   const m=dia(id+'p1','Day '+(i+1)+' dish',c-mb/2,top,mb);
+   Object.assign(m,{ic:[c-195.6*ps,top+.7623*mb,112*ps,112*ps],p:[c-139.6*ps,top+.7623*mb,344.8*ps,112.1*ps],t:[c-121.04*ps,307.7*ps],fs:32.36*ps,icon:'spoon'});L.slots.push(m);
+   (SM[day.n]||[]).forEach(([ox,oy],k)=>{const sx=(left?ox:-ox)*mb,d=dia(id+'p'+(k+2),'Day '+(i+1)+' photo '+(k+2),Math.max(8,Math.min(1579-ss,c+sx-ss/2)),cy+oy*mb-ss/2,ss);d.z=3;L.slots.push(d)});
+   const fs=i===1?.16*mb:.19*mb,tt=i===0?T('Day 1',1060,top+.02*mb,500,fs,1,'left'):i===1?T('Day 2',30,top+.42*mb,420,fs,1,'left'):T('Day 3',1110,top+.45*mb,450,fs,1,'left');tt.z=6;L.titles.push(tt)});
+  L.from='SPBB days, made bigger because there are no side dishes.';return L}
  if(items.length&&nd===3){
   const avail=bot-25,bb=Math.min(666,avail/1.92),s=.66*bb,top0=25+(avail-1.92*bb)/2+.22*bb,ps=bb/450;
   days.forEach((day,i)=>{const id='D'+(i+1),c=793.5+(i-1)*s,top=top0+(i===1?.7*bb:0),x=c-bb/2,cy=top+bb/2;
