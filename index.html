@@ -228,6 +228,14 @@ function spbbBig(){
  if(items.length){const f=44,rows=Math.ceil(items.length/2),h=36+2*f*1.05+6+rows*f+48,by=2150-h,secTop=by-125;
   L.titles.push(T('And  there’s  more  ',78.95,secTop,716.89,93.333,1.4,'left','😍'));
   L.lists.push({key:'all',x:120,y:by,w:1347,h,items,fs:f,cols:2,cs:180,skin:'pill',padT:36,padX:40,hlh:1.05,ulmt:6,ilh:1,indent:64,cart:[-35-90,-42-90]});bot=secTop-5}
+ if(items.length&&nd===3){
+  const avail=bot-25,bb=Math.min(666,avail/1.92),s=.66*bb,top0=25+(avail-1.92*bb)/2+.22*bb,ps=bb/450;
+  days.forEach((day,i)=>{const id='D'+(i+1),c=793.5+(i-1)*s,top=top0+(i===1?.7*bb:0),x=c-bb/2,cy=top+bb/2;
+   const m=dia(id+'p1','Day '+(i+1)+' dish',x,top,bb);
+   Object.assign(m,{ic:[c-195.6*ps,top+.7623*bb,112*ps,112*ps],p:[c-139.6*ps,top+.7623*bb,344.8*ps,112.1*ps],t:[c-121.04*ps,307.7*ps],fs:32.36*ps,icon:'spoon'});L.slots.push(m);
+   const mir=i===2?-1:1;(PAT[day.n]||[]).forEach(([ox,oy,os],k)=>{const bs=os*bb,d=dia(id+'p'+(k+2),'Day '+(i+1)+' photo '+(k+2),Math.max(8,Math.min(1579-bs,c+ox*mir*bb-bs/2)),cy+oy*bb-bs/2,bs);d.z=3;L.slots.push(d)});
+   const fs=.2*bb,tt=T('Day '+(i+1),c-300,top-.24*bb,600,fs,1,'center');tt.z=6;L.titles.push(tt)});
+  L.from='SPBB: 3 days in a row with one “And there’s more” list at the bottom.';return L}
  const H=(bot-25)/nd;
  const stacked=H>=760;
  days.forEach((day,i)=>{const left=i%2===0,id='D'+(i+1);let mb,x,y;
