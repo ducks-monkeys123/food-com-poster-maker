@@ -230,11 +230,11 @@ function spbbBig(){
   L.lists.push({key:'all',x:120,y:by,w:1347,h,items,fs:f,cols:2,cs:180,skin:'pill',padT:36,padX:40,hlh:1.05,ulmt:6,ilh:1,indent:64,cart:[-35-90,-42-90]});bot=secTop-5}
  if(!items.length&&nd===3){
   const mb=800,step=610,span=2*step+mb,top1=25+(2125-span)/2,tops=[top1,top1+step,top1+2*step],cxs=[40+mb/2,1547-mb/2,40+mb/2],ps=mb/600;
-  const SM={1:[],2:[[-.3,.3]],3:[[-.3,-.3],[-.3,.3]],4:[[-.27,-.3],[-.38,0],[-.27,.3]]},ss=.36*mb;
+  const SM={1:[],2:[[-.36,-.05]],3:[[-.32,-.28],[-.38,.06]],4:[[-.32,-.28],[-.38,.06],[.3,-.3]]},ss=.36*mb;
   days.forEach((day,i)=>{const id='D'+(i+1),left=i!==1,c=cxs[i],top=tops[i],cy=top+mb/2;
    const m=dia(id+'p1','Day '+(i+1)+' dish',c-mb/2,top,mb);
    Object.assign(m,{ic:[c-195.6*ps,top+.7623*mb,112*ps,112*ps],p:[c-139.6*ps,top+.7623*mb,344.8*ps,112.1*ps],t:[c-121.04*ps,307.7*ps],fs:32.36*ps,icon:'spoon'});L.slots.push(m);
-   (SM[day.n]||[]).forEach(([ox,oy],k)=>{const sx=(left?ox:-ox)*mb,d=dia(id+'p'+(k+2),'Day '+(i+1)+' photo '+(k+2),Math.max(8,Math.min(1579-ss,c+sx-ss/2)),cy+oy*mb-ss/2,ss);d.z=1;L.slots.push(d)});
+   (SM[day.n]||[]).forEach(([ox,oy],k)=>{const sx=(left?ox:-ox)*mb,d=dia(id+'p'+(k+2),'Day '+(i+1)+' photo '+(k+2),Math.max(8,Math.min(1579-ss,c+sx-ss/2)),cy+oy*mb-ss/2,ss);d.z=3;L.slots.push(d)});
    const fs=.19*mb,tw=2.45*fs,tt=left?T('Day '+(i+1),c+mb/2+30,cy-.62*fs,tw,fs,1,'left'):T('Day '+(i+1),c-mb/2-30-tw,cy-.62*fs,tw,fs,1,'right');tt.z=6;L.titles.push(tt)});
   L.from='SPBB days, made bigger because there are no side dishes.';return L}
  if(items.length&&nd===3){
